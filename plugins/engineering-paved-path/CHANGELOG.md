@@ -5,6 +5,9 @@ and the plugin uses [semantic versioning](https://semver.org).
 
 ## [Unreleased]
 
+### Added
+- The insight-curator agent: read-only curation proposals for every INSIGHTS.md.
+
 ## [0.1.0] - 2026-11-23
 
 ### Added

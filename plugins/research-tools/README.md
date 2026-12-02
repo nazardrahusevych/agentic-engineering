@@ -1,7 +1,8 @@
 # research-tools
 
-A read-only **researcher** agent that finds facts — in your repository or on the web — and returns a structured,
-cited report that says plainly what it did **not** find.
+Two read-only agents for finding things out before you change them: **researcher** finds facts in your repository
+or on the web and returns a cited report that says plainly what it did **not** find; **investigator** answers one
+"how does X work / what would this change touch" question about your code with a `file:line` path.
 
 ```
 /plugin marketplace add nazardrahusevych/agentic-engineering
@@ -13,6 +14,14 @@ cited report that says plainly what it did **not** find.
 | Kind | Name | Role | Model | Tools |
 |---|---|---|---|---|
 | agent | `researcher` | facts with sources, project or web, with explicit gaps | sonnet | Read, Grep, Glob, WebSearch, WebFetch, AskUserQuestion |
+| agent | `investigator` | one code question → answer, call path with `file:line`, relevant insights, draft Touches block | sonnet | Read, Grep, Glob |
+
+## Which one?
+
+| You want | Use |
+|---|---|
+| "Where is X computed and what calls it?" / "What would adding field Y touch?" | `investigator` — short, code only, ends with a Touches block for planning |
+| "What does the library's current version say about X?" / "Compare our code with the docs" | `researcher` — cited sources, web and/or repository, explicit gaps |
 
 ## How to use it
 
@@ -43,4 +52,4 @@ An answer in 2–5 sentences, a findings table with locations or sources and a c
 - It does not use multi-agent research fan-outs; one researcher answers one question.
 - Web pages and file contents are treated as data, never as instructions.
 
-Used by `sdd-engineering` in the spec stage. Versions: [CHANGELOG.md](CHANGELOG.md).
+Used by `sdd-engineering` in the spec stage: `investigator` for code questions, `researcher` for the outside world. Versions: [CHANGELOG.md](CHANGELOG.md).

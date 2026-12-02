@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { cpSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
@@ -90,6 +90,24 @@ describe('validateRepository', () => {
     assert.ok(out.includes('plugins/c/.claude-plugin/plugin.json: missing "license"'));
     assert.ok(out.includes('plugins/c/.claude-plugin/plugin.json: "version" must be x.y.z'));
   });
+});
+
+describe('read-only agents of this marketplace (SPEC-4 AC-4)', () => {
+  const agents = [
+    'research-tools/agents/researcher.md',
+    'research-tools/agents/investigator.md',
+    'sdd-engineering/agents/brainstorm.md',
+    'engineering-paved-path/agents/insight-curator.md',
+  ];
+  for (const path of agents) {
+    it(`${path} has no write or shell tools`, () => {
+      const data = readFrontmatter(readFileSync(join(repoRoot, 'plugins', path), 'utf8'));
+      const tools = String(data.tools).split(',').map((tool) => tool.trim());
+      for (const forbidden of ['Write', 'Edit', 'NotebookEdit', 'Bash', 'PowerShell']) {
+        assert.ok(!tools.includes(forbidden), `${path} lists ${forbidden}`);
+      }
+    });
+  }
 });
 
 describe('readFrontmatter', () => {

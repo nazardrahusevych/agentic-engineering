@@ -36,6 +36,12 @@ skills:
   - engineering-paved-path:security
 ```
 
+## Agent
+
+| Agent | Use it for |
+|---|---|
+| `insight-curator` | read-only curation of every `INSIGHTS.md`: per entry keep / duplicate / stale / promote (to a `CLAUDE.md` / `AGENTS.md` gotcha, a skill, docs or a spec), with evidence and ready-to-paste text. Run it before a release or when a file nears ~200 entries; apply what you approve as described in `engineering-insights` › Curation. |
+
 ## Adapting to your project
 
 The skills are project-neutral. Stack versions they mention are examples. Your project's `CLAUDE.md` / `AGENTS.md`
