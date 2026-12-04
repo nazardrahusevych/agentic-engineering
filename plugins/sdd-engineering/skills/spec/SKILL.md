@@ -1,6 +1,6 @@
 ---
 name: spec
-description: Spec stage of spec-driven development — gathers code and web facts with researcher agents, then runs the spec-creator agent to interview the user and write specs/feat-<N>-<name>.md (EARS criteria, Goals / Non-goals, provenance, untrusted inputs), and saves the how-facts to specs/research/. Invoked manually with /spec <feature request> [--designs <folder>] [--spec <path or N>]. Planning and implementation are separate manual steps (implementation-planner, then /run-plan).
+description: Spec stage of spec-driven development — gathers code facts with investigator agents and web facts with researcher agents, then runs the spec-creator agent to interview the user and write specs/feat-<N>-<name>.md (EARS criteria, Goals / Non-goals, provenance, untrusted inputs), and saves the how-facts to specs/research/. Invoked manually with /spec <feature request> [--designs <folder>] [--spec <path or N>]. Planning and implementation are separate manual steps (implementation-planner, then /run-plan).
 disable-model-invocation: true
 ---
 
@@ -10,7 +10,8 @@ You are the orchestrator for the **spec stage only**. The spec says what and why
 approaches) out of it and save that to `specs/research/` for the implementation-planner. You never start planning or
 implementing. Paths below are the `spec-format` defaults; the project's `CLAUDE.md` / `AGENTS.md` may move them.
 
-Agents used: `sdd-engineering:spec-creator`, and `research-tools:researcher` (installed as a dependency).
+Agents used: `sdd-engineering:spec-creator`, and `research-tools:investigator` and `research-tools:researcher`
+(installed as a dependency).
 
 Arguments: the feature request (free text, plus any extra requirements), optional `--designs <folder>` (default
 `specs/designs/feat-<N>/` when it exists), optional `--spec <path | N>` to continue an existing draft.
@@ -26,8 +27,9 @@ Arguments: the feature request (free text, plus any extra requirements), optiona
 ## 2. Research (read-only)
 Read the project's instructions and architecture notes just enough to know which modules the feature touches. Then
 write 1–3 narrow questions whose answers change the spec (what exists today, how a flow works, what an external API
-does) and run one `researcher` per question — in parallel when the user's setup allows it, otherwise one after
-another. Code questions use the researcher's project mode; outside-world questions its web mode.
+does) and run one agent per question — in parallel when the user's setup allows it, otherwise one after another:
+- `investigator` for code questions ("how does X work / what would this touch") — it also drafts the Touches block;
+- `researcher` for outside-world questions (an API's behaviour, a library's limits, prior art).
 
 Skip this step for a feature that touches nothing existing. Read every report; a report is a lead, not proof.
 
@@ -36,13 +38,13 @@ Run the `spec-creator` agent in the foreground with: the request and extra requi
 the research reports (inline, trimmed to facts), the number and name, and the draft path when continuing. It
 interviews the user itself (`AskUserQuestion`) and writes the file.
 
-When its report lists **Research needed**, run those researchers and continue the same spec-creator (SendMessage to
+When its report lists **Research needed**, run those investigators / researchers and continue the same spec-creator (SendMessage to
 its id) with the answers; repeat at most twice, then leave the rest as open questions. **Blocked writes** in its
 report are changes it wanted outside the spec — show them to the user, never apply them silently.
 
 ## 4. Save the how
 Write `specs/research/feat-<N>-<name>.md` yourself: the questions, each report's key facts with `path:line`, the
-modules and files the feature will touch, risks and constraints found. It is the implementation-planner's input, so
+investigator's draft Touches blocks, risks and constraints found. It is the implementation-planner's input, so
 keep it factual and short. When approaches are compared later, append the chosen one and the rejected alternatives
 here.
 
@@ -51,8 +53,9 @@ Show the user the spec path, Status, AC count, open questions and proposed impro
 spec is `approved`, commit the spec, the research file and the designs (`docs(<N>): spec for <name>`, authored as the
 project's git user; follow the project's rules on co-author or tool signature lines). Then name the next manual steps
 and stop:
-1. optional, for a feature that spans packages or changes a contract: compare 2–3 approaches (minimal, target
-   architecture, reuse) and append the choice to the research file;
+1. optional, for a feature that spans packages or changes a contract: `brainstorm` with 2–3 lenses (`minimal`,
+   `target-architecture`, `reuse`), one instance each, then append the chosen approach and the rejected ones to the
+   research file;
 2. `implementation-planner` with the spec and research paths → `specs/plans/feat-<N>-<name>.md`;
 3. `/run-plan specs/plans/feat-<N>-<name>.md`, ideally in a new session.
 

@@ -5,6 +5,9 @@ and the plugin uses [semantic versioning](https://semver.org).
 
 ## [Unreleased]
 
+### Added
+- The investigator agent: one code question → answer, file:line path and a draft Touches block.
+
 ## [0.1.0] - 2026-11-23
 
 ### Added

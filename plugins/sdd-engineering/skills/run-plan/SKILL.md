@@ -1,6 +1,6 @@
 ---
 name: run-plan
-description: Implementation stage of spec-driven development — executes an agreed Development Plan from specs/plans/ (single-agent by default, or multi-agent waves in worktrees when the plan says so) with the implementer agent, then plan-verifier and architecture-reviewer with bounded fix rounds, records insights, and stops before the PR. Invoked manually with /run-plan <plan path> [--prompt "<extra requirements>"] [--designs <folder>] [--fix-rounds <n>]. Best run in a fresh session. Spec writing (/spec) and planning (implementation-planner) are separate manual steps; the retro workflow runs after the merge.
+description: Implementation stage of spec-driven development — executes an agreed Development Plan from specs/plans/ (single-agent by default, or multi-agent waves in worktrees when the plan says so) with the implementer agent (and test-writer with --with-tests), then plan-verifier and architecture-reviewer with bounded fix rounds, doc-writer, records insights, and stops before the PR. Invoked manually with /run-plan <plan path> [--prompt "<extra requirements>"] [--designs <folder>] [--with-tests] [--fix-rounds <n>]. Best run in a fresh session. Spec writing (/spec) and planning (implementation-planner) are separate manual steps; the retro workflow runs after the merge.
 disable-model-invocation: true
 ---
 
@@ -9,12 +9,14 @@ disable-model-invocation: true
 You are the orchestrator. Agents implement, verify and review; you create branches and worktrees, merge, decide and
 keep the user informed. Agents never push, merge or open pull requests.
 
-Agents used: `sdd-engineering:implementer`, `sdd-engineering:plan-verifier`, and
-`architecture-review:architecture-reviewer` (installed as a dependency).
+Agents used: `sdd-engineering:implementer`, `sdd-engineering:test-writer` (with `--with-tests`),
+`sdd-engineering:plan-verifier`, `sdd-engineering:doc-writer`, and `architecture-review:architecture-reviewer`
+(installed as a dependency).
 
 Arguments: the plan path (required); `--prompt` extra requirements passed to every implementer (they never override
 the spec — a conflict is a question for the user); `--designs` screenshots folder (default `specs/designs/feat-<N>/`),
-passed to tasks that build UI; `--fix-rounds <n>` (default 2).
+passed to tasks that build UI; `--with-tests` turns the test-writer step on (off by default to save tokens;
+implementers still write the tests their task names); `--fix-rounds <n>` (default 2).
 
 ## 0. Preconditions — stop and say why if one fails
 - The plan exists, its spec exists and is `approved` (or `in-progress` when resuming); the user agreed to the plan. A
@@ -38,6 +40,11 @@ passed to tasks that build UI; `--fix-rounds <n>` (default 2).
   the touched packages' gates, remove the worktrees and task branches.
 - `BLOCKED` report → answer it from the spec or ask the user; never guess a requirement. Re-plan the task or move it
   to a later wave if needed.
+- **Tests (`--with-tests`, or when a report or the plan names a coverage gap or a bug to pin):** after each task
+  (single-agent) or wave (multi-agent), run `test-writer` with the target (the task block or the gap), the base and,
+  in multi-agent mode, a worktree created like an implementer's. Check its diff — only test files — and merge it like
+  an implementer branch. It never edits production code: a bug comes back pinned as an expected failure, and the fix
+  becomes a new implementer task. E2E flows it could not run: run the command it reports.
 
 ## 2. Verify completeness — `plan-verifier` first
 Run it with the plan, the spec and the base branch. It is cheap and says what is missing; reviewing the architecture
@@ -58,9 +65,9 @@ PR description. If a round changed behaviour, run plan-verifier once more.
 
 ## 4. Finish
 1. Set the spec's `Status: done` (commit `docs(<N>): mark spec done`).
-2. Update the project's documentation for the feature when the plan names docs, or tell the user which docs are now
-   stale.
-3. Record insights once, with the *Insight candidates* from every implementer report: load
+2. `doc-writer` for the feature (mode (a): the implemented feature; allow the done-spec short-record edit to the
+   spec). Apply the edits it reports for `CLAUDE.md` / `AGENTS.md` or the root `README.md` yourself, after reading them.
+3. Record insights once, with the *Insight candidates* from every implementer, test-writer and doc-writer report: load
    `engineering-paved-path:engineering-insights` and follow it (agents never write `INSIGHTS.md` themselves — parallel
    appends conflict).
 4. Run the project's own pre-PR checks if its instructions name any (a review skill, a lint gate), last, because they

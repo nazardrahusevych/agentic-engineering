@@ -5,6 +5,10 @@ and the plugin uses [semantic versioning](https://semver.org).
 
 ## [Unreleased]
 
+### Added
+- Agents: test-writer (tests only, red→green evidence), doc-writer (grounded markdown docs) and brainstorm (one scored approach per lens).
+- run-plan: the optional `--with-tests` step and the doc-writer step; spec: investigator for code questions and the optional brainstorm step.
+
 ## [0.1.0] - 2026-11-23
 
 ### Added
